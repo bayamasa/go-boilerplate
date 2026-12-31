@@ -4,10 +4,10 @@ GoのHTTPサーバーとMySQLを使ったプロジェクトの雛形です。
 
 ## 新規プロジェクトの作成
 
-このリポジトリのルートで次のコマンドを実行します。Go、Git、Python 3、Makeを使用します。
+このリポジトリのルートで次のコマンドを実行します。Go、Git、Makeを使用します。
 
 ```sh
-python3 .agents/skills/go-new-project/scripts/create.py ../my-api github.com/bayamasa/my-api
+go run ./.agents/skills/go-new-project/scripts/create.go ../my-api github.com/bayamasa/my-api
 cd ../my-api
 make check
 ```

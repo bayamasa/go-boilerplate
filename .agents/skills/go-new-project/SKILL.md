@@ -10,7 +10,7 @@ description: Goで新しいプロジェクトや独立したモジュールを�
 3. クローンのルートで次を実行する。出力先は絶対パスで指定する。
 
    ```sh
-   python3 .agents/skills/go-new-project/scripts/create.py /path/to/my-api github.com/bayamasa/my-api
+   go run ./.agents/skills/go-new-project/scripts/create.go /path/to/my-api github.com/bayamasa/my-api
    ```
 
 4. 既存ファイルがある場合は一時出力先で生成し、差分を確認して既存の作業を保つ。コピー先の .git と origin は維持する。
