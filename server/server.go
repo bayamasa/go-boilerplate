@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"os"
 	"os/signal"
@@ -53,8 +54,15 @@ func (s *Server) Run() error {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	shutdownErr := s.Shutdown(ctx)
-	if err := eg.Wait(); !errors.Is(err, http.ErrServerClosed) {
-		return errors.Join(err, shutdownErr)
+	return joinServerErrors(eg.Wait(), shutdownErr)
+}
+
+func joinServerErrors(serveErr, shutdownErr error) error {
+	if shutdownErr != nil {
+		shutdownErr = fmt.Errorf("failed to gracefully shutdown: %w", shutdownErr)
 	}
-	return shutdownErr
+	if serveErr == nil || errors.Is(serveErr, http.ErrServerClosed) {
+		return shutdownErr
+	}
+	return errors.Join(fmt.Errorf("Server error: %w", serveErr), shutdownErr)
 }
