@@ -1,7 +1,8 @@
 package main
 
 import (
-	"fmt"
+	"errors"
+	"log"
 
 	"github.com/bayamasa/go-boilerplate/app/infrastructure/client/db"
 	"github.com/bayamasa/go-boilerplate/config"
@@ -9,25 +10,28 @@ import (
 )
 
 func main() {
-	config, err := config.NewConfig()
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run() (err error) {
+	cfg, err := config.NewConfig()
 	if err != nil {
-		fmt.Println(err)
+		return err
 	}
 
-	db, err := db.NewDB(config)
+	pools, err := db.NewDB(cfg)
 	if err != nil {
-		fmt.Println(err)
+		return err
+	}
+	defer func() {
+		err = errors.Join(err, pools.Close())
+	}()
+
+	if err = pools.Ping(); err != nil {
+		return err
 	}
 
-	err = db.Ping()
-	if err != nil {
-		fmt.Println(err)
-	}
-	defer db.Close()
-
-	s := server.NewServer("8080", db)
-	if err := s.Run(); err != nil {
-		fmt.Println(err)
-	}
-
+	return server.NewServer("8080", pools).Run()
 }
