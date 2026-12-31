@@ -17,3 +17,8 @@ jobs:
         with:
           go-version-file: go.mod
       - run: make check
+      - name: Verify generated project
+        if: hashFiles('.agents/skills/go-new-project/scripts/create.py') != ''
+        run: |
+          python3 .agents/skills/go-new-project/scripts/create.py "$RUNNER_TEMP/sample" example.com/sample
+          make -C "$RUNNER_TEMP/sample" check
