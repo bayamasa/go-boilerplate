@@ -1,7 +1,6 @@
 package db
 
 import (
-	"cmp"
 	"context"
 	"database/sql"
 	"errors"
@@ -21,6 +20,10 @@ type DB struct {
 }
 
 func NewDB(c *config.Config) (*DB, error) {
+	if c.Database.Host.Write == "" {
+		return nil, errors.New("DB_WRITE_HOST is required")
+	}
+
 	driverName := "mysql"
 
 	read, err := sql.Open(driverName, buildDSN(c, c.Database.Host.Read))
@@ -28,7 +31,7 @@ func NewDB(c *config.Config) (*DB, error) {
 		return nil, fmt.Errorf("failed to open read db: %w", err)
 	}
 
-	write, err := sql.Open(driverName, buildDSN(c, cmp.Or(c.Database.Host.Write, c.Database.Host.Read)))
+	write, err := sql.Open(driverName, buildDSN(c, c.Database.Host.Write))
 	if err != nil {
 		return nil, errors.Join(fmt.Errorf("failed to open write db: %w", err), read.Close())
 	}
